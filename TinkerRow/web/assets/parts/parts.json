@@ -1,0 +1,52 @@
+{
+ "image": [
+  240,
+  300
+ ],
+ "parts": [
+  "gear",
+  "tube",
+  "spring",
+  "bolt",
+  "capacitor",
+  "resistor",
+  "chip",
+  "lens",
+  "battery",
+  "toroid",
+  "fuse",
+  "servo",
+  "led",
+  "crystal",
+  "piston",
+  "magnet"
+ ],
+ "curios": [
+  "watch",
+  "key",
+  "compass",
+  "medal"
+ ],
+ "names": {
+  "gear": "Drive Gear",
+  "tube": "Plasma Valve",
+  "spring": "Shock Spring",
+  "bolt": "Anchor Bolt",
+  "capacitor": "Charge Cap",
+  "resistor": "Resistor",
+  "chip": "Logic Core",
+  "lens": "Optic Sensor",
+  "battery": "Power Cell",
+  "toroid": "Flux Coil",
+  "fuse": "Fuse",
+  "servo": "Servo",
+  "led": "Signal Diode",
+  "crystal": "Power Crystal",
+  "piston": "Piston",
+  "magnet": "Grav Magnet",
+  "watch": "Pocket Watch",
+  "key": "Old Key",
+  "compass": "Compass",
+  "medal": "Medal"
+ }
+}

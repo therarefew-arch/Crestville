@@ -1,5 +1,8 @@
 # Halcyon Noir
 
+> **Also in this repo:** [Tinker Row](TinkerRow/README.md), a cozy sci-fi droid repair game for phones.
+> Its art is rendered in Blender and its sounds are synthesized from code.
+
 An original noir giant-robot game for PC, made in Unity. A rain-soaked art deco city lost its memory
 forty years ago. You play Elias Vane, who finds lost things for a living, and who has a very large
 machine sleeping under the old foundry.
