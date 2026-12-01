@@ -174,7 +174,9 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 let scale = 1, dpr = 1;
 function resize() {
-  const vw = window.innerWidth, vh = window.innerHeight;
+  // layout-viewport size: innerWidth can grow on mobile if anything overflows, which feeds back
+  const de = document.documentElement;
+  const vw = de.clientWidth || window.innerWidth, vh = de.clientHeight || window.innerHeight;
   const cssW = Math.min(vw, vh * 720 / 1180);
   H = Math.round(720 * vh / cssW);
   dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -283,7 +285,7 @@ function drawFx() {
     const t = p.life / p.max;
     if (p.k === "smoke") {
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-      g.addColorStop(0, `rgba(70,70,74,${0.35 * (1 - t)})`); g.addColorStop(1, "rgba(70,70,74,0)");
+      g.addColorStop(0, `rgba(165,162,158,${0.32 * (1 - t)})`); g.addColorStop(1, "rgba(165,162,158,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
     } else if (p.k === "spark") {
       ctx.strokeStyle = `rgba(255,${180 - 100 * t | 0},80,${1 - t})`; ctx.lineWidth = 2.5;
@@ -645,9 +647,17 @@ function drawBench() {
     if (s.state === "in" || s.state === "pulling") {
       const off = s.state === "pulling" ? s.pull : { x: 0, y: 0 };
       if (s.burnt) {
-        const g = ctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, 90);
-        g.addColorStop(0, `rgba(255,90,30,${0.25 + 0.12 * Math.sin(G.t * 5 + i)})`); g.addColorStop(1, "rgba(255,90,30,0)");
-        ctx.fillStyle = g; ctx.fillRect(p.x - 90, p.y - 90, 180, 180);
+        // scorch on the socket floor, then a flickering ember glow
+        ctx.save(); rrect(p.x - 52, p.y - 64, 104, 128, 10); ctx.clip();
+        const sc = ctx.createRadialGradient(p.x, p.y + 6, 6, p.x, p.y + 6, 80);
+        sc.addColorStop(0, "rgba(8,5,3,0.9)"); sc.addColorStop(1, "rgba(8,5,3,0.15)");
+        ctx.fillStyle = sc; ctx.fillRect(p.x - 60, p.y - 70, 120, 140); ctx.restore();
+        const fl = 0.42 + 0.14 * Math.sin(G.t * 6 + i) + 0.08 * Math.sin(G.t * 17 + i * 3);
+        const g = ctx.createRadialGradient(p.x, p.y, 12, p.x, p.y, 96);
+        g.addColorStop(0, `rgba(255,96,30,${fl})`); g.addColorStop(0.6, `rgba(255,60,20,${fl * 0.35})`); g.addColorStop(1, "rgba(255,60,20,0)");
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = g; ctx.fillRect(p.x - 96, p.y - 96, 192, 192);
+        ctx.globalCompositeOperation = "source-over";
       }
       partSprite((s.burnt ? "b_" : "p_") + s.part, p.x + off.x, p.y + off.y, L.partS);
     } else if (s.state === "empty") {
@@ -692,7 +702,7 @@ function drawBench() {
     const s = j.screws[i];
     const p = screwPos(i);
     const ss = L.chS * 200 / 133.3;
-    const size = 120 * ss;
+    const size = 120 * ss * 0.72;
     if (s.state === "in" || s.state === "turning" || s.state === "done") {
       if (h.state !== "on") continue;
       const lift = 1 + s.lift * 0.28;
@@ -787,7 +797,7 @@ function drawBench() {
   // hint line
   if (G.hint) {
     const y = G.step === "power" ? L.trY - 30 : L.hintY + 20;
-    const lines = wrap(G.hint, W - 200, 25, FONT_TALK, 700);
+    const lines = wrap(G.hint, G.step === "power" ? W - 200 : 370, 25, FONT_TALK, 700);
     lines.forEach((l, i) => {
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 8;
       text(l, W / 2, y + i * 32, 25, C.ink, "center", FONT_TALK, 800); ctx.restore();
@@ -1244,8 +1254,26 @@ async function boot() {
     ...imgs.map(([k, src]) => loadImage(src).then(im => { IMG[k] = im; tick(); })),
     ...SFX_NAMES.map(n => AU.load(n).then(tick)),
   ]);
+  for (const p of PARTS) IMG["b_" + p] = charSprite(IMG["b_" + p]);
   setScene("title");
   initSettings();
+}
+
+// Burnt parts: darken everything except the glowing cracks so they read as broken at phone size.
+function charSprite(im) {
+  if (!im) return im;
+  try {
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+      const r = a[i], g = a[i + 1], b = a[i + 2];
+      if (r > 170 && r > g * 1.25 && r > b * 1.6) continue;   // ember crack: keep
+      a[i] = r * 0.5 + 8; a[i + 1] = g * 0.4 + 4; a[i + 2] = b * 0.36 + 2;
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  } catch (e) { return im; }
 }
 
 // ------------------------------------------------------------------ settings + journal sheet (HTML)
