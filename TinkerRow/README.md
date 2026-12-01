@@ -85,3 +85,7 @@ clicks, jazz radio and rain, a haptics toggle for Android, and a test button for
 Each button press and release is a separate sound, the way a keyswitch goes down and then
 comes back up. Each play also gets a slightly different pitch and level, so repeated taps
 never sound identical.
+
+## Picking this up
+
+See [HANDOFF.md](HANDOFF.md) for the current state, local setup, the automated playtest and the plan for the next round.
