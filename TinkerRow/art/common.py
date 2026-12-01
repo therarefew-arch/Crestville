@@ -103,6 +103,8 @@ def area_light(loc, look_at, energy, size=2.0, color=(1, 1, 1), shape="DISK"):
     l.data.size = size
     l.data.shape = shape
     l.data.color = color
+    l.visible_camera = False  # light the scene, never appear in it
+    l.visible_transmission = False
     d = Vector(look_at) - Vector(loc)
     l.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     return l
@@ -114,6 +116,8 @@ def point_light(loc, energy, color=(1, 1, 1), radius=0.1):
     l.data.energy = energy
     l.data.color = color
     l.data.shadow_soft_size = radius
+    l.visible_camera = False
+    l.visible_transmission = False
     return l
 
 

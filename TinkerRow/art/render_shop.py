@@ -99,7 +99,7 @@ def neon_text(txt, loc, size, rgb, strength=14, rot=(math.pi / 2, 0, 0)):
 
 # ------------------------------------------------------------------ shopfront
 def build_front():
-    reset(192)
+    reset(160)
     world_color((0.02, 0.025, 0.04), 1.0)
     objs = []
     wp = wallpaper()
@@ -212,6 +212,8 @@ def build_front():
     l.energy = 900; l.color = (1.0, 0.78, 0.5); l.spot_size = math.radians(110); l.spot_blend = 0.6; l.shadow_soft_size = 0.1
     lo = bpy.data.objects.new("LampLight", l); bpy.context.collection.objects.link(lo)
     lo.location = (0.2, 1.2, lamp_z - 0.2)
+    lo.visible_camera = False
+    lo.visible_transmission = False
     # room light & window light
     point_light((-0.8, 4.0, 2.0), 400, (0.5, 0.7, 1.0), 1.0)
     area_light((-0.8, 2.8, 1.9), (-0.8, 0, 1.2), 300, 2.4, (0.45, 0.6, 1.0), shape="RECTANGLE")
@@ -223,9 +225,11 @@ def build_front():
     before = set(bpy.data.objects)
     box((9, 0.9, 0.1), (0, -0.3, 0.95), WALNUT(), bev=0.03)
     box((9, 0.05, 0.05), (0, -0.76, 0.92), BRASS(), bev=0.015)
-    box((9, 0.1, 0.95), (0, -0.62, 0.45), OAK(), bev=0.02)
+    panel_paint = paint("CounterTeal", (0.05, 0.16, 0.15), 0.4, 0.5)
+    box((9, 0.1, 0.95), (0, -0.62, 0.45), panel_paint, bev=0.02)
     for x in range(-4, 5):
-        box((0.06, 0.05, 0.8), (x * 0.9 + 0.45, -0.68, 0.45), OAK(), bev=0.015)
+        box((0.06, 0.05, 0.8), (x * 0.9 + 0.45, -0.68, 0.45), BRASS(), bev=0.015)
+    box((9, 0.06, 0.05), (0, -0.68, 0.1), BRASS(), bev=0.015)
     # service bell
     cyl(0.16, 0.04, (-1.55, -0.35, 1.02), mat=DARK(), bev=0.015)
     sphere(0.14, (-1.55, -0.35, 1.04), BRASS(), scale=(1, 1, 0.75))

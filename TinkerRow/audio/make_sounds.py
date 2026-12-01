@@ -268,15 +268,6 @@ def make_coins():
     write("coins", room(out, 0.45, 0.2)[: int(1.4 * SR)])
 
 
-def make_button():
-    """Chunky UI button: a lower, heavier keystroke."""
-    p = dict(TAP_STYLES["thock"])
-    for k in range(3):
-        out = keystroke("thock", k, intensity=1.0)
-        out = lp(out, 4000)
-        write(f"button_{k}", out)
-
-
 def make_fanfare():
     """Repair complete: a little music-box run over a soft bell chord."""
     out = np.zeros(int(2.8 * SR))
@@ -286,13 +277,6 @@ def make_fanfare():
     for f in (261.63, 329.63, 392.0):
         mix_at(out, bell(f * 2, 2.4) * 0.18, 0.6)
     write("fanfare", room(out, 0.9, 0.3)[: int(3.0 * SR)])
-
-
-def make_steam():
-    t = t_axis(0.6)
-    n = rng.standard_normal(len(t))
-    env = (1 - np.exp(-t / 0.02)) * np.exp(-t / 0.22)
-    write("steam", hp(lp(n, 7000), 1800) * env * 0.5)
 
 
 def make_page():
@@ -537,8 +521,8 @@ def mix_at_sr(dst, src, at, sr):
 
 if __name__ == "__main__":
     make_taps(); make_chimes(); make_clinks(); make_whoosh(); make_invalid()
-    make_ratchet(); make_powerup(); make_doorbell(); make_coins(); make_button()
-    make_fanfare(); make_steam(); make_page()
+    make_ratchet(); make_powerup(); make_doorbell(); make_coins()
+    make_fanfare(); make_page()
     make_ticks(); make_pop(); make_screw_drop(); make_hatch(); make_pull(); make_seat()
     make_static(); make_lock(); make_toggle(); make_spark()
     make_rain(); make_music()

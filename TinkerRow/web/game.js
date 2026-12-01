@@ -24,9 +24,9 @@ const CURIOS = ["watch","key","compass","medal"];
 const DROIDS = ["pim","gus","volta","tick","rook"];
 const UPGRADES = [
   { id: "driver",  name: "Power Driver",    cost: 40, text: "Screws come out in half the turns." },
-  { id: "scanner", name: "Long-range Probe", cost: 35, text: "The scanner locks on faster and from farther away." },
+  { id: "scanner", name: "Long-range Probe", cost: 35, text: "Locks on faster, from farther away." },
   { id: "sorter",  name: "Parts Sorter",    cost: 50, text: "One fewer wrong part in your tray." },
-  { id: "jar",     name: "Polished Tip Jar", cost: 60, text: "Customers tip 25% more. It's very shiny." },
+  { id: "jar",     name: "Polished Tip Jar", cost: 60, text: "Tips are 25% bigger. Very shiny." },
 ];
 
 // ------------------------------------------------------------------ save
@@ -54,8 +54,8 @@ const SFX_NAMES = [];
 ["thock","clack","ceramic"].forEach(s => { for (let k = 0; k < 5; k++) SFX_NAMES.push(`tap_${s}_${k}`, `rel_${s}_${k}`); });
 for (let k = 0; k < 8; k++) SFX_NAMES.push(`chime_${k}`);
 for (let k = 0; k < 6; k++) SFX_NAMES.push(`tick_${k}`);
-for (let k = 0; k < 3; k++) SFX_NAMES.push(`clink_${k}`, `drop_${k}`, `seat_${k}`, `button_${k}`);
-SFX_NAMES.push("whoosh","invalid","ratchet","powerup","doorbell","coins","fanfare","steam","page",
+for (let k = 0; k < 3; k++) SFX_NAMES.push(`clink_${k}`, `drop_${k}`, `seat_${k}`);
+SFX_NAMES.push("whoosh","invalid","ratchet","powerup","doorbell","coins","fanfare","page",
   "pop","hatch_lift","hatch_place","pull","static","lock","toggle","spark","rain","music");
 
 function imageList() {
@@ -410,8 +410,9 @@ function drawFront(droidSlide, droid, happy = false) {
   g.addColorStop(0, `rgba(255,200,130,${gl})`); g.addColorStop(1, "rgba(255,200,130,0)");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, L.frontH);
   if (droid) {
-    const size = droid === "tick" ? 330 : 430;
-    const baseY = droid === "tick" ? 150 : 110;
+    // portraits share one camera; Gus used a 40mm lens instead of 56mm, so scale him by 56/40
+    const size = droid === "tick" ? 330 : droid === "gus" ? 616 : 440;
+    const baseY = droid === "tick" ? 175 : droid === "gus" ? -25 : 63;
     const bob = Math.sin(G.t * (droid === "tick" ? 5 : 1.6)) * (droid === "tick" ? 7 : 3);
     const x = W / 2 + 6 + droidSlide * 520;
     img((happy ? "dh_" : "d_") + droid, x - size / 2, baseY + bob - 20, size, size);
@@ -843,7 +844,7 @@ function updatePayout(dt) {
   const total = Math.min(14, Math.ceil(p.total / 4));
   if (p.t > 0.9 && p.coins < total && p.t > 0.9 + p.coins * 0.09) {
     p.coins++;
-    G.coinsFx.push({ t: 0, x0: W / 2 + rnd(-40, 40), y0: 220, x1: 588 + rnd(-10, 10), y1: 330 });
+    G.coinsFx.push({ t: 0, x0: W / 2 + rnd(-40, 40), y0: 220, x1: 668 + rnd(-8, 8), y1: 336 });
     if (p.coins === 1) AU.play("coins", 0.8);
     else if (p.coins % 3 === 0) AU.pick("clink", 3, 0.35, 1.3);
   }

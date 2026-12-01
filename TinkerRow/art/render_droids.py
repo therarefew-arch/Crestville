@@ -267,14 +267,17 @@ def rook():
 DROIDS = {"pim": pim, "gus": gus, "volta": volta, "tick": tick, "rook": rook}
 
 
-def stage():
+LENS = {"gus": 40}  # Gus is wide: a wider lens keeps his shoulders in frame (the game scales him up to match)
+
+
+def stage(lens=56):
     reset(160)
     world_color((0.2, 0.22, 0.3), 0.25)
     area_light((-3.2, -3.0, 3.6), (0, 0, 1.0), 1400, 2.5, (1.0, 0.82, 0.62))       # shop lamp (warm)
     area_light((3.0, 2.8, 2.6), (0, 0, 1.1), 900, 1.6, (0.45, 0.65, 1.0))        # window rim (cool)
     area_light((2.5, -4.0, 1.0), (0, 0, 1.0), 200, 4.0, (0.85, 0.9, 1.0))        # soft fill
     area_light((-2.0, 3.0, 1.5), (0, 0, 1.2), 500, 1.0, (1.0, 0.4, 0.7))         # neon sign bounce
-    persp_camera((0.85, -3.5, 1.55), (0, 0, 1.12), lens=56)
+    persp_camera((0.85, -3.5, 1.55), (0, 0, 1.12), lens=lens)
 
 
 def main():
@@ -282,7 +285,7 @@ def main():
     for name, fn in DROIDS.items():
         if ONLY and name not in ONLY:
             continue
-        stage()
+        stage(LENS.get(name, 56))
         body, head, eyes = fn()
         render(f"droids/{name}.png", R, R)
         # happy: perk up, tilt head, brighten eyes
